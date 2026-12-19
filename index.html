@@ -45,7 +45,7 @@ blockquote{margin:8px 0;padding:12px 14px;background:var(--tint);border-radius:1
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,160px))}.tabs .fab{grid-column:1/-1;max-width:none;margin:10px 18px 2px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--pri);color:var(--onpri);font-size:19px;font-weight:700;border-radius:16px;min-height:56px}
 .wrap{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}.fone{font-size:19px;white-space:nowrap}#n .acts .bt[data-a=fil]{padding:8px 11px;font-size:15px}.acts:has([data-a=fil]){gap:7px}
 #z.leve{background:#000a;display:grid;place-items:center}.pop{display:grid;gap:12px;width:100%;max-width:360px}.leve .pop{background:var(--bg);border-radius:18px;padding:20px}.pop h2{font-size:24px}.pg{max-width:none;color:#fff;min-height:90vh;align-content:center;gap:16px}.pg h2{font-size:clamp(44px,13vw,70px)}.pg .go{min-height:130px}.pg .esc{background:#000;color:#fff;border:4px solid #fff;min-height:92px}
-.p-sos{--p:light-dark(#e9edf1,#2a323b)}.mud{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}fieldset{border:0;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr}legend{font-weight:700;padding:0}.chk{font-weight:400}audio{width:100%;margin-top:8px}div.pend span{flex:1}
+.p-sos{--p:light-dark(#e9edf1,#2a323b)}.mud{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}fieldset{border:0;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr}legend{font-weight:700;padding:0}.chk{font-weight:400}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tres .bt{padding:8px 4px;gap:5px}.duv{display:block;padding:8px 12px;margin:8px 0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:49px;text-align:left}input::-webkit-date-and-time-value{text-align:left;margin:0}audio{width:100%;margin-top:8px}div.pend span{flex:1}
 .pend{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--warn);border:0;border-radius:14px;padding:12px 14px;margin-bottom:14px}.pend span{flex:1}.pend svg{width:28px;height:28px}
 .p-manha{--p:light-dark(#fff3b0,#4a3f0c)}.p-almoco{--p:light-dark(#cfe6ff,#123b63)}.p-noite{--p:light-dark(#e2d3ff,#3d2a66)}
 .per-n{background:var(--p);border-radius:18px;padding:12px 14px 4px;margin-bottom:14px}#n .per-n h2{display:flex;align-items:center;gap:10px;margin:0}.per-n h2 svg{width:30px;height:30px}
@@ -169,7 +169,7 @@ const regs=t=>L.S.reg.filter(x=>x.t===t).sort(porData);
 
 /* ---------- conversa com o porteiro ---------- */
 async function posta(corpo){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);try{const r=await fetch(PORTEIRO,{method:'POST',body:JSON.stringify({codigo:L.cod,...corpo}),signal:c.signal});const j=await r.json();if(j.sair){L.cod='';L.S=null;L.F=null}if(j.erro)throw Object.assign(new Error(j.erro),{srv:1});return j}finally{clearTimeout(t)}}
-function recebe(j){L.S={meds:j.meds,reg:j.reg,cont:j.cont,ok:j.ok,env:j.env};L.papel=j.papel;L.dia=j.dia;L.quando=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});falha='';L.fila.filter(f=>f.dia===L.dia).forEach(f=>f.sim?L.S.ok[f.med+'|'+f.h]=1:delete L.S.ok[f.med+'|'+f.h])}
+function recebe(j){L.S={meds:j.meds,reg:j.reg,cont:j.cont,ok:j.ok,env:j.env,ia:j.ia};L.papel=j.papel;L.dia=j.dia;L.quando=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});falha='';L.fila.filter(f=>f.dia===L.dia).forEach(f=>f.sim?L.S.ok[f.med+'|'+f.h]=1:delete L.S.ok[f.med+'|'+f.h])}
 async function api(acao,dados){
  if(DEMO){if(acao==='enviar'){if(!L.S.env.some(x=>x.id===dados.id))L.S.env.push({id:dados.id,em:'',dt:dados.src==='papel'?'':hoje(),src:dados.src,foto:dados.foto,audio:dados.audio,sug:SUG})}else if(acao!=='carregar'){const c=JSON.parse(JSON.stringify(L.S));L.S=aplica(c,acao,dados,hoje(),nid)}return}
  recebe(await posta({acao,dados}))
@@ -225,8 +225,8 @@ const campo=(id,rot,v,ex='')=>`<label for="f-${id}">${rot}</label><input id="f-$
 function confere(){
  const f=L.F;if(!f)return '<p>Nada para conferir agora.</p>';
  const e=L.S.env.find(x=>x.id===f.env),c=f.tipo==='c',m=f.tipo==='m';
- let h=e?`${e.em?`<p>Recebido em ${br(e.em.slice(0,10))}, ${esc(e.em.slice(11))}</p>`:''}${f.fala?`<p>Sugestão de exemplo: a IA ainda não está ligada.</p><blockquote>${esc(f.fala)}</blockquote>`:''}${e.audio?`<audio controls data-f="${esc(e.audio)}"></audio>`:''}${e.foto?`<img class="ph" data-f="${esc(e.foto)}" alt="Foto enviada">`:'<p class="tag">Sem foto. Se houve mudança de remédio, peça a receita antes de aprovar.</p>'}`:'';
- h+=`<h2>O que é?</h2><div class="acts" style="margin:0">${[['c','cal','Consulta'],['e','exa','Exame'],['m','med','Cartão']].filter(x=>e||x[0]!=='m').map(([v,i,t])=>`<button class="bt ${f.tipo===v?'on':''}" data-a="ftipo" data-v="${v}" aria-pressed="${f.tipo===v}">${ic(i)}${t}</button>`).join('')}</div>`;
+ let h=e?`${e.em?`<p>Recebido em ${br(e.em.slice(0,10))}, ${esc(e.em.slice(11))}</p>`:''}${lendo?'<div class="pend" role="status">'+ic('som')+'<span><b>A IA está lendo o envio...</b><br>Pode levar alguns segundos.</span></div>':''}${iaErro?`<blockquote role="status">${esc(iaErro)}</blockquote>`:''}${f.fala||f.ia?`<p>${f.ia?'<b>Sugestão da IA.</b> Ela pode errar: confira com o áudio e o papel.':'Sugestão de exemplo: a demonstração não usa IA.'}</p>${f.fala?`<blockquote>${esc(f.fala)}</blockquote>`:''}`:''}${f.duv?`<p class="tag duv"><b>Atenção:</b> ${esc(f.duv)}</p>`:''}${L.S.ia&&!lendo?`<div class="acts" style="margin:8px 0"><button class="bt" data-a="lerIA">${f.ia?'Ler de novo':'Ler com a IA'}</button></div>`:''}${e.audio?`<audio controls data-f="${esc(e.audio)}"></audio>`:''}${e.foto?`<img class="ph" data-f="${esc(e.foto)}" alt="Foto enviada">`:'<p class="tag">Sem foto. Se houve mudança de remédio, peça a receita antes de aprovar.</p>'}`:'';
+ h+=`<h2>O que é?</h2><div class="acts tres" style="margin:0">${[['c','cal','Consulta'],['e','exa','Exame'],['m','med','Cartão']].filter(x=>e||x[0]!=='m').map(([v,i,t])=>`<button class="bt ${f.tipo===v?'on':''}" data-a="ftipo" data-v="${v}" aria-pressed="${f.tipo===v}">${ic(i)}${t}</button>`).join('')}</div>`;
  if(m)h+=campo('q','Nome do médico',f.q)+campo('e','Especialidade',f.e)+campo('t','Telefone',f.t,'type="tel"');
  else{
   h+=campo('dt',c?'Data da consulta':'Data do exame',f.dt,`type="date" max="${hoje()}"`)+(e&&e.src==='papel'?'<p>Ela escolheu a data do papel. Copie-a da foto.</p>':'')+campo('q',c?'Médico':'Nome do exame',f.q)+campo('e',c?'Especialidade':'Laboratório ou clínica',f.e)
@@ -274,7 +274,10 @@ async function gravar(){
 }
 function manda(src){if(!envId)envId=nid();faz('enviar',{id:envId,foto,audio,src},()=>{foto=audio=envId='';if(L.big)tela='foi';else if(fam())abre(L.S.env[L.S.env.length-1].id);else{aviso='Enviado. O Beto vai conferir.'}scrollTo(0,0)})}
 const vazio=()=>({a:'+',id:'',n:'',d:'',q:'',hs:[],o:'',i:''});
-function abre(id){const e=L.S.env.find(x=>x.id===id);tab='conf';aviso='';if(!L.F||L.F.env!==id){const s=e&&e.sug||{};L.F={env:id,tipo:s.tipo||'c',fala:s.fala||'',dt:e?e.dt:hoje(),q:s.q||'',e:s.e||'',t:s.t||'',c:s.c||'',r:s.r||'',g:s.g||'',chk:false,mud:(s.mud||[]).map(x=>({...vazio(),...x}))}}scrollTo(0,0)}
+let lendo='',iaErro='';
+const poeSug=(id,s)=>{const e=L.S.env.find(x=>x.id===id);Object.assign(L.F,{tipo:s.tipo||'c',ia:!!s.ia,fala:s.fala||'',duv:s.duv||'',dt:s.dt||(e?e.dt:hoje()),q:s.q||'',e:s.e||'',t:s.t||'',c:s.c||'',r:s.r||'',g:s.g||'',chk:false,toc:false,mud:(s.mud||[]).map(x=>({...vazio(),...x}))})};
+async function lerIA(denovo){if(DEMO||!L.S.ia||!L.F||!L.F.env||lendo)return;const id=L.F.env;lendo=id;iaErro='';L.F.toc=false;ver();try{const j=await posta({acao:'ia',id,denovo});const e=L.S&&L.S.env.find(x=>x.id===id);if(e)e.sug=j.sug;if(L.F&&L.F.env===id){if(L.F.toc){L.F.fala=j.sug.fala;L.F.duv=j.sug.duv;iaErro='Você já tinha começado a preencher, então mantive o que digitou. Toque em "Ler de novo" para usar a sugestão da IA.'}else poeSug(id,j.sug)}}catch(x){iaErro=x.srv?x.message:'A IA não respondeu agora. Tente de novo ou preencha à mão.'}lendo='';if(L.F&&L.F.env===id&&tab==='conf'&&!L.big&&!document.activeElement?.matches?.('input,textarea,select'))ver()}
+function abre(id){iaErro='';const e=L.S.env.find(x=>x.id===id);tab='conf';aviso='';if(!L.F||L.F.env!==id){L.F={env:id};poeSug(id,e&&e.sug||{});if(e&&!e.sug)setTimeout(()=>lerIA(),0)}scrollTo(0,0)}
 const A={
  lupa(){if(voz)speechSynthesis.cancel();if(rec)rec.stop();L.big=!L.big;const eq={rem:1,con:1,exa:1,his:1,env:1,med:1};if(L.big){cf=null;tela=eq[tab]?tab:'inicio';k=tela==='rem'?primeiro():0}else tab=eq[tela]?tela:'rem';aviso='';scrollTo(0,0)},
  tab(v){if(rec)rec.stop();if(L.F&&!L.F.env)L.F=null;tab=v;cf=null;aviso='';scrollTo(0,0);sincroniza()},fil(v){fil=v},
@@ -287,16 +290,16 @@ const A={
  csalvar(){faz('contato',cf,()=>{cf=null});return 1},capaga(){faz('apagarContato',{id:cf.id},()=>{cf=null});return 1},
  ouvir(){const x=lst()[k];if(!x)return 1;tela==='med'?falar(`${x.n}. ${x.e}. Telefone ${x.t.replace(/\D/g,'').split('').join(' ')}`):tela==='rem'?falar(`${P[x.h]}. ${x.m.n}, ${x.m.d.replace(/\bmg\b/,'miligramas').replace(/\bmcg\b/,'microgramas')}. ${x.m.q}, ${qd(x)}.${x.m.i?' Para '+x.m.i+'.':''}${L.S.env.length?' Pode mudar. Fale com o Beto.':''}`):falar(`${x.q}. ${x.c} ${x.r||''}`);return 1},
  foto(){$('foto').click();return 1},
- enviar(){if(!foto&&!audio&&!DEMO){aviso='Primeiro fale ou tire uma foto.';return}if(foto)pop=true;else{manda('envio');return 1}},
- conf(v){abre(v)},manual(v){L.F=null;abre('');L.F.tipo=v},ftipo(v){L.F.tipo=v;L.F.chk=false},
+ enviar(){if(!foto&&!audio&&!DEMO){aviso='Primeiro fale ou tire uma foto.';return}if(foto&&!L.S.ia)pop=true;else{manda('envio');return 1}},
+ conf(v){abre(v)},lerIA(){lerIA(true);return 1},manual(v){L.F=null;abre('');L.F.tipo=v},ftipo(v){L.F.tipo=v;L.F.chk=false},
  mtipo(v){L.F.mud[v.slice(0,-1)].a=v.slice(-1)},mmais(){L.F.mud.push(vazio())},mtira(v){L.F.mud.splice(v,1)},
- aprovar(){const t=L.F.tipo;faz('aprovar',{...L.F,fala:undefined},()=>{L.F=null;tab={c:'con',e:'exa',m:'med'}[t];scrollTo(0,0)});return 1},
+ aprovar(){const t=L.F.tipo;faz('aprovar',{...L.F,fala:undefined,duv:undefined},()=>{L.F=null;tab={c:'con',e:'exa',m:'med'}[t];scrollTo(0,0)});return 1},
  recusar(){faz('recusar',{env:L.F.env},()=>{L.F=null;tab='rem'});return 1},
  zerar(){L.S=MODELO();L.F=null;foto=audio='';tab='rem'},sair(){L.cod='';L.S=null;L.F=null;L.fila=[];aviso=''}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='gravar'){gravar();return}if(A[a](b.dataset.v)!==1)ver()});
 document.addEventListener('submit',e=>{e.preventDefault();L.cod=$('cod').value.trim();if(!L.cod)return;faz('carregar',{},()=>{})});
-document.addEventListener('input',e=>{const t=e.target,c=t.dataset.c,x=t.dataset.x;if(c&&cf)cf[c]=t.value;if(x&&L.F){const p=x.split('.');if(p[2]==='hs'){const m=L.F.mud[p[1]];m.hs=t.checked?[...m.hs,p[3]]:m.hs.filter(h=>h!==p[3])}else if(p[0]==='mud')L.F.mud[p[1]][p[2]]=t.value;else L.F[x]=x==='chk'?t.checked:t.value;if(x==='chk')$('apr').disabled=!t.checked;salva()}});
+document.addEventListener('input',e=>{const t=e.target,c=t.dataset.c,x=t.dataset.x;if(c&&cf)cf[c]=t.value;if(x&&L.F){L.F.toc=true;const p=x.split('.');if(p[2]==='hs'){const m=L.F.mud[p[1]];m.hs=t.checked?[...m.hs,p[3]]:m.hs.filter(h=>h!==p[3])}else if(p[0]==='mud')L.F.mud[p[1]][p[2]]=t.value;else L.F[x]=x==='chk'?t.checked:t.value;if(x==='chk')$('apr').disabled=!t.checked;salva()}});
 $('foto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=new Image();im.src=URL.createObjectURL(f);await im.decode();const z=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.8);aviso=L.big?'Foto pronta. Toque em Enviar.':''}catch(x){aviso='Não consegui abrir essa foto. Tente outra.'}ver()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincroniza()});setInterval(()=>{if(!document.hidden)sincroniza()},6e4);
 if(L.big)tela='inicio';ver();sincroniza();
