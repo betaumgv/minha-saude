@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minha saúde</title>
+<meta name="claude:search" content="Protótipo de aplicativo de saúde para celular com remédios coloridos por horário, consultas, exames com foto do documento e uma linha do tempo para mostrar ao médico e um catálogo de telefones de médicos. Um botão de lupa aumenta tudo, com ícones, letras enormes e fundo preto para baixa visão. Todos os dados são inventados. Também: lembrete de remédios, prontuário pessoal, app acessível.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Minha saúde"><meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0f141a,#f3f5f7);--soft:light-dark(#4a5560,#b3bdc7);--line:light-dark(#cfd6dd,#37414b);--pri:light-dark(#0b3f9c,#a9c8ff);--onpri:light-dark(#fff,#08152b);--tint:light-dark(#e6eefc,#17263f);--warn:light-dark(#fff0b8,#453600)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:4px solid #ff5db1;outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:900px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 100px)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}.top h1{font-size:30px;line-height:1.05;flex:1}
+.lupa{display:flex;align-items:center;gap:8px;background:#ffe600;color:#000;border:3px solid #000;border-radius:16px;font-weight:700;padding:10px 14px;min-height:56px}
+.lupa svg{width:30px;height:30px;stroke-width:2.6}
+.demo{font-size:15px;color:var(--soft);margin-bottom:16px}
+.tabs{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:3}
+.tabs button{flex:1;max-width:180px;border:0;background:none;padding:9px 0 10px;font-size:13px;display:grid;justify-items:center;gap:3px;color:var(--soft);position:relative}
+.tabs svg{width:26px;height:26px}.tabs [aria-current=page]{color:var(--pri);font-weight:700}
+.tabs b{position:absolute;top:4px;left:calc(50% + 8px);background:#c4002f;color:#fff;border-radius:10px;min-width:20px;font-size:13px;line-height:20px}
+#n h2{font-size:21px;margin:22px 0 8px}#n h2:first-child{margin-top:8px}
+.who{background:var(--tint);border-radius:14px;padding:12px 14px}
+.row{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:12px 0;align-items:flex-start}
+.row>div{flex:1}.row strong{font-size:18px}.row p{color:var(--soft);font-size:16px}
+.tag{display:inline-block;background:var(--warn);border-radius:6px;padding:1px 8px;font-size:15px;margin-top:4px}
+.bt{border:2px solid var(--pri);background:none;color:var(--pri);border-radius:12px;min-height:48px;padding:8px 16px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.bt svg{width:24px;height:24px}.bt.on{background:var(--pri);color:var(--onpri)}.bt:disabled{opacity:.45;cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.date{flex:0 0 62px!important;text-align:center;font-weight:700;line-height:1.1}.date span{display:block;font-size:24px}
+label{display:block;font-weight:700;margin-top:12px}input:not([type=checkbox]),textarea,select{width:100%;border:1.5px solid var(--soft);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:17px;font-weight:400;margin-top:4px}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px}.chk input{width:26px;height:26px;flex:none}
+blockquote{margin:8px 0;padding:12px 14px;background:var(--tint);border-radius:12px}
+.ph{max-width:100%;max-height:340px;border-radius:12px;margin-top:10px}
+.top h1{font-size:28px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,160px))}.tabs .fab{grid-column:1/-1;max-width:none;margin:10px 18px 2px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--pri);color:var(--onpri);font-size:19px;font-weight:700;border-radius:16px;min-height:56px}
+.wrap{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}.fone{font-size:19px;white-space:nowrap}#n .acts .bt[data-a=fil]{padding:8px 11px;font-size:15px}.acts:has([data-a=fil]){gap:7px}
+#z.leve{background:#000a;display:grid;place-items:center}.pop{display:grid;gap:12px;width:100%;max-width:360px}.leve .pop{background:var(--bg);border-radius:18px;padding:20px}.pop h2{font-size:24px}.pg{max-width:none;color:#fff;min-height:90vh;align-content:center;gap:16px}.pg h2{font-size:clamp(44px,13vw,70px)}.pg .go{min-height:130px}.pg .esc{background:#000;color:#fff;border:4px solid #fff;min-height:92px}
+.p-sos{--p:light-dark(#e9edf1,#2a323b)}.mud{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}fieldset{border:0;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr}legend{font-weight:700;padding:0}.chk{font-weight:400}audio{width:100%;margin-top:8px}div.pend span{flex:1}
+.pend{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--warn);border:0;border-radius:14px;padding:12px 14px;margin-bottom:14px}.pend span{flex:1}.pend svg{width:28px;height:28px}
+.p-manha{--p:light-dark(#fff3b0,#4a3f0c)}.p-almoco{--p:light-dark(#cfe6ff,#123b63)}.p-noite{--p:light-dark(#e2d3ff,#3d2a66)}
+.per-n{background:var(--p);border-radius:18px;padding:12px 14px 4px;margin-bottom:14px}#n .per-n h2{display:flex;align-items:center;gap:10px;margin:0}.per-n h2 svg{width:30px;height:30px}
+.per-n .row{border:0;border-top:1px solid light-dark(#0003,#fff3)}.per-n .row p{color:inherit}.per-n .row h2+.row{border:0}.per-n .bt:not(.on){background:var(--bg)}
+.mini{flex:0 0 74px;border:0;background:none;padding:0;font-size:14px;color:var(--pri);font-weight:700;display:grid;justify-items:center;gap:2px}.mini svg{width:58px;height:75px}.mini img{width:60px;height:76px;object-fit:cover;border-radius:4px}
+.gan{display:grid;grid-template-columns:84px minmax(0,1fr);gap:7px 8px;align-items:center;font-size:15px}.gt{position:relative;height:30px;border-left:1px solid var(--line);border-right:1px solid var(--line)}.gt i{position:absolute;top:0;bottom:0;background:var(--p);border:1.5px solid var(--ink);border-radius:6px;font-style:normal;font-size:14px;line-height:27px;padding-left:5px;white-space:nowrap;overflow:hidden}.gt .fim{border-style:dashed}.eixo{height:20px}.eixo span{position:absolute;font-size:13px;color:var(--soft)}
+.ev{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}.ev>svg{width:28px;height:28px;color:var(--pri);margin-top:2px}.ev>div{flex:1}.ev p{color:var(--soft);font-size:15px}
+#z{position:fixed;inset:0;background:#000;z-index:9;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 20px;font-weight:700}#z img{width:100%;margin-top:12px;border-radius:10px}.papel{background:#fff;color:#000;margin-top:12px;border-radius:8px;padding:22px;font-size:clamp(27px,8vw,44px);line-height:1.25;min-height:60vh}.papel p{margin-top:18px}
+/* modo grande */
+#g{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);overflow-y:auto;font-weight:700;line-height:1.05;z-index:5}
+#g .bar{display:flex;gap:12px;flex:none}#g .bar button{flex:1;height:76px;border-radius:20px;border:4px solid #fff;background:#000;color:#fff;display:grid;place-items:center}
+#g .bar .lupa{border-color:#ffe600;background:#ffe600;color:#000}#g .bar svg{width:48px;height:48px;stroke-width:2.8}
+.tiles{flex:1;display:grid;grid-auto-rows:minmax(86px,1fr);gap:12px}
+.tiles button,.go{border:0;border-radius:24px;color:#000;display:flex;align-items:center;gap:20px;padding:0 22px;font-size:clamp(34px,10.6vw,52px);font-weight:700;text-align:left}
+.tiles svg{width:74px;height:74px;stroke-width:2.2}
+.y{background:#ffe600}.w{background:#fff}.c{background:#6fe3ff}.o{background:#ffb35c}.v{background:#7dff9b}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:250px}
+.per{display:flex;align-items:center;gap:14px;color:#ffe600;font-size:clamp(30px,9vw,44px)}.per svg{width:58px;height:58px}
+.nm{font-size:clamp(46px,14.6vw,84px);overflow-wrap:anywhere}.ds{font-size:clamp(40px,12vw,66px);color:#ffe600}.hw{font-size:clamp(28px,8vw,40px)}
+.alert{background:#ffe600;color:#000;border-radius:18px;padding:14px 16px;font-size:clamp(26px,7.4vw,36px)}
+.go{flex:none;min-height:92px;justify-content:center;width:100%}.go svg{width:54px;height:54px;stroke-width:2.8}
+.nav{display:flex;gap:12px;flex:none;align-items:center}.nav button{flex:1;height:92px;border-radius:24px;border:4px solid #fff;background:#000;color:#fff;display:grid;place-items:center}.nav button:disabled{opacity:.3}
+.nav svg{width:56px;height:56px;stroke-width:3}.nav span{font-size:30px;min-width:74px;text-align:center}
+.mic{flex:1;min-height:230px;border:0;border-radius:32px;background:#ff3b30;color:#000;display:grid;place-content:center;justify-items:center;gap:8px;font-weight:700;font-size:clamp(38px,11vw,56px)}
+.mic svg{width:130px;height:130px;stroke-width:2}.mic.rec{background:#fff}
+#g .bloco{background:var(--p);color:#000;border-radius:28px;padding:16px 18px;gap:8px;color-scheme:light}#g .bloco .per,#g .bloco .ds{color:#000}#g .bloco .alert{background:#000;color:#fff}
+#g .bloco.p-sos{--p:#f1f1f1}#g .bloco.p-manha{--p:#fff0a0}#g .bloco.p-almoco{--p:#b9dcff}#g .bloco.p-noite{--p:#dcc8ff}
+.nm2{font-size:clamp(42px,13vw,72px)}.ds2{font-size:clamp(32px,9.600vw,52px)}
+</style>
+<main id="n" class="wrap"></main>
+<section id="g" hidden aria-label="Modo grande"></section>
+<section id="z" hidden aria-label="Documento ampliado"></section>
+<nav class="tabs" id="tabs" aria-label="Seções"></nav>
+<input type="file" id="foto" accept="image/*" hidden aria-label="Foto da receita">
+<script>{/* Cole entre as aspas o endereço do App da Web (termina em /exec). Vazio = demonstração com dados inventados. */
+const PORTEIRO='';
+const DEMO=!PORTEIRO;
+// Regra única do app: usada igual na página (demonstração) e no porteiro (planilha).
+function aplica(S,a,d,hoje,novoId){
+  const T=(v,n)=>String(v==null?'':v).trim().slice(0,n||300);
+  const erro=m=>{throw new Error(m)};
+  const HS=['manha','almoco','noite','sos'];
+  const igual=(x,y)=>x.trim().toLowerCase()===y.trim().toLowerCase();
+  if(a==='tomei'){
+    const m=S.meds.find(x=>x.id===d.med);
+    if(!m||m.fim||m.hs.indexOf(d.h)<0)erro('Este remédio não está mais na lista.');
+    if(d.sim)S.ok[d.med+'|'+d.h]=1;else delete S.ok[d.med+'|'+d.h];
+  }else if(a==='recusar'){S.env=S.env.filter(x=>x.id!==d.env)}
+  else if(a==='contato'){
+    const c={id:T(d.id,40),n:T(d.n,80),e:T(d.e,80),t:T(d.t,40),f:''};
+    if(!c.n||!c.t)erro('Preencha nome e telefone.');
+    const v=S.cont.find(x=>x.id===c.id);
+    if(v)Object.assign(v,{n:c.n,e:c.e,t:c.t});else{c.id=novoId();S.cont.push(c)}
+  }else if(a==='apagarContato'){S.cont=S.cont.filter(x=>x.id!==d.id)}
+  else if(a==='aprovar'){
+    let env=null;
+    if(d.env){env=S.env.find(x=>x.id===d.env);if(!env)erro('Este envio já foi conferido.')}
+    const foto=env?env.foto||'':'';
+    if(d.tipo==='m'){
+      const c={id:novoId(),n:T(d.q,80),e:T(d.e,80),t:T(d.t,40),f:foto};
+      if(!c.n||!c.t)erro('Preencha nome e telefone.');
+      S.cont.push(c);
+    }else{
+      const dt=T(d.dt,10),q=T(d.q,80);
+      if(!/^\d{4}-\d\d-\d\d$/.test(dt)||dt>hoje)erro('Confira a data.');
+      if(!q)erro(d.tipo==='e'?'Preencha o nome do exame.':'Preencha o nome do médico.');
+      (d.tipo==='e'?[]:d.mud||[]).forEach(x=>{
+        let v=null;
+        if(x.a!=='+'){
+          v=S.meds.find(m=>m.id===x.id&&!m.fim);
+          if(!v)erro('Escolha o remédio que parou ou mudou.');
+          if(dt<v.ini)erro('A data é anterior ao início de '+v.n+'.');
+          v.fim=dt;
+        }
+        if(x.a==='-')return;
+        const n={id:novoId(),n:x.a==='~'?v.n:T(x.n,80),d:T(x.d,60),q:T(x.q,60),hs:HS.filter(h=>(x.hs||[]).indexOf(h)>=0),o:T(x.o,120),i:x.a==='~'&&!T(x.i)?v.i:T(x.i,80),m:q,ini:dt,fim:''};
+        if(!n.n||!n.d||!n.hs.length)erro('Preencha nome, dose e horário do remédio.');
+        if(S.meds.some(m=>!m.fim&&igual(m.n,n.n)&&m.hs.some(h=>n.hs.indexOf(h)>=0)))erro(n.n+' já está em uso nesse horário. Use "Mudou".');
+        S.meds.push(n);
+      });
+      S.reg.push({id:novoId(),t:d.tipo==='e'?'e':'c',dt:dt,q:q,e:T(d.e,80),c:T(d.c,1500),r:T(d.r,1500),g:T(d.g,40),a:d.tipo==='e'?'Laudo':'Receita',f:foto});
+    }
+    S.env=S.env.filter(x=>x!==env);
+  }else erro('Ação desconhecida.');
+  return S;
+}
+
+const I={med:'<circle cx="12" cy="7" r="4.500"/><path d="M3 22v-3a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3M16 17v4M14 19h4"/>',mais:'<path d="M12 4v16M4 12h16"/>',env:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',lupa:'<circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 22 22M10 7v6M7 10h6"/>',menos:'<circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 22 22M7 10h6"/>',casa:'<path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6"/>',pil:'<rect x="1.5" y="7.5" width="21" height="9" rx="4.5"/><path d="M12 7.5v9"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5M12 12.500v5M9.500 15h5"/>',mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>',cam:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',tel:'<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',som:'<path d="M3 9v6h4l6 5V4L7 9zM16.500 9a4 4 0 0 1 0 6M19.500 6a8 8 0 0 1 0 12"/>',ok:'<path d="m4 13 5 5L20 6"/>',esq:'<path d="M20 12H4M11 5l-7 7 7 7"/>',dir:'<path d="M4 12h16M13 5l7 7-7 7"/>',manha:'<circle cx="12" cy="12" r="4.500"/><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2 2M17.400 17.400l2 2M19.400 4.600l-2 2M6.600 17.400l-2 2"/>',almoco:'<path d="M6 2v7a2.500 2.500 0 0 0 5 0V2M8.500 2v20M17 22V2c-3 2-3.500 6-3.500 11H17"/>',noite:'<path d="M20 14.500A9 9 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',rel:'<circle cx="12" cy="12" r="9.500"/><path d="M12 6v6l4 3"/>',par:'<rect x="6" y="6" width="12" height="12" rx="1"/>',ver:'<path d="M9 4h6v3H9zM15 5h4v16H5V5h4M8.500 14l2.500 2.500 4.500-5"/>',exa:'<path d="M6 2h9l4 4v16H6zM9 11h7M9 15h7"/>'};
+
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i);
+const P={manha:'Manhã',almoco:'Almoço',noite:'Noite',sos:'Se precisar'},PD={manha:'depois do café',almoco:'depois do almoço',noite:'à noite',sos:'só se precisar'},OP=Object.keys(P);
+const MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const M=(id,n,d,hs,i,m,ini,fim,q)=>({id,n,d,q:q||'1 comprimido',hs:hs.split(' '),o:'',i,m,ini,fim:fim||''});
+const C=(id,t,dt,q,e,c,r,g)=>({id,t,dt,q,e,c,r,g,a:t==='e'?'Laudo':'Receita',f:''});
+const MODELO=()=>({meds:[M('m1','Florenil','10 mg','manha noite','pressão','Dra. Ana','2026-09-08','2026-11-20'),M('m2','Florenil','20 mg','manha noite','pressão','Dra. Ana','2026-11-20'),M('m3','Solantina','5 mg','manha','vitamina','Dra. Ana','2026-11-20','','1 cápsula'),M('m4','Marezol','500 mg','almoco','glicose','Dr. Paulo','2026-10-06'),M('m5','Brisamed','10 mg','noite','colesterol','Dra. Ana','2026-09-08'),M('m6','Verdanil','50 mg','noite','dor','Dra. Ana','2026-09-08','2026-10-06'),M('m7','Doralux','1 comprimido','sos','dor de cabeça','Dra. Ana','2026-11-20')],
+reg:[C('r1','c','2026-12-10','Dr. Paulo','Endocrinologista','Glicose melhor que em outubro.','Manteve os remédios. Pediu exame de sangue.','Tudo igual'),C('r2','e','2026-12-02','Exame de sangue','Laboratório','Glicose 101 mg/dL. Colesterol total 180 mg/dL.','Levar na próxima consulta.','Levar ao médico'),C('r3','c','2026-11-20','Dra. Ana','Clínica geral','Pressão ainda alta em casa.','Aumentou o Florenil para 20 mg. Começou Solantina 5 mg.','Remédio novo'),C('r4','e','2026-11-05','Raio X do tórax','Imagem','Sem alterações no laudo.','Pedido pela Dra. Ana.','Normal'),C('r5','c','2026-10-06','Dr. Paulo','Endocrinologista','Glicose acima da referência.','Começou Marezol 500 mg. Parou Verdanil.','Trocou remédio'),C('r6','c','2026-09-08','Dra. Ana','Clínica geral','Primeira consulta. Pressão e colesterol altos.','Começou Florenil, Brisamed e Verdanil.','Remédios novos')],
+cont:[{id:'c1',n:'Beto',e:'Filho',t:'(31) 5555-0100',f:''},{id:'c2',n:'Dra. Ana',e:'Clínica geral',t:'(31) 5555-0101',f:''},{id:'c3',n:'Dr. Paulo',e:'Endocrinologista',t:'(31) 5555-0102',f:''},{id:'c4',n:'Dra. Lúcia',e:'Oftalmologista',t:'(31) 5555-0103',f:''}],ok:{},env:[]});
+const FALA='Fui no doutor Paulo hoje. Ele mandou parar o Marezol e tomar o Nuvelar no lugar, um por dia, depois do almoço.';
+const SUG={tipo:'c',fala:FALA,q:'Dr. Paulo',e:'Endocrinologista',c:'',r:'Trocou Marezol por Nuvelar.',g:'Trocou remédio',mud:[{a:'-',id:'m4'},{a:'+',n:'Nuvelar',d:'',q:'1 comprimido',hs:['almoco'],o:'',i:'glicose'}]};
+const KEY=DEMO?'minha-saude-demo4':'minha-saude-real1';
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dia=s=>s.slice(8),mes=s=>MES[s.slice(5,7)-1]||'',ano=s=>s.slice(0,4),num=s=>{const[a,m,d]=s.split('-');return new Date(a,m-1,d).getTime()},br=s=>dia(s)+'/'+s.slice(5,7)+'/'+ano(s);
+let L={big:false,cod:'',S:DEMO?MODELO():null,dia:hoje(),papel:DEMO?'familia':'',quando:'',fila:[],F:null};
+try{L={...L,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
+const vira=()=>{if(L.dia!==hoje()){L.dia=hoje();if(L.S)L.S.ok={}}};vira();
+let tab='rem',fil='',tela='inicio',k=0,foto='',audio='',envId='',rec=null,recT=0,aviso='',falha='',zoom=null,pop=false,cf=null,ocup=false;
+const arq={},voz='speechSynthesis' in window,nid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const fam=()=>L.papel==='familia';
+const usa=()=>L.S.meds.filter(m=>!m.fim);
+const doses=()=>OP.flatMap(h=>usa().filter(m=>m.hs.includes(h)).map(m=>({m,h,k:m.id+'|'+h})));
+const qd=x=>x.m.o||PD[x.h];
+const primeiro=()=>{const l=doses(),n=new Date().getHours(),a=n<11?'manha':n<17?'almoco':'noite';let i=l.findIndex(x=>x.h===a&&!L.S.ok[x.k]);if(i<0)i=l.findIndex(x=>x.h===a);return Math.max(0,i)};
+const grupos=()=>{const g={};L.S.meds.forEach(m=>{const c=m.n.toLowerCase()+'|'+m.hs.join();(g[c]=g[c]||[]).push(m)});return Object.values(g).map(l=>l.sort((a,b)=>a.ini.localeCompare(b.ini)))};
+const mud=()=>grupos().flatMap(l=>l.flatMap((m,j)=>{const v=l[j-1],n=l[j+1],seg=v&&v.fim===m.ini;return[{t:'m',dt:m.ini,q:seg?`${m.n}: mudou`:`${m.n}: começou`,c:seg?`De ${v.d} para ${m.d}.`:`${m.d}, ${m.hs.map(h=>P[h].toLowerCase()).join(' e ')}.${m.i?` Para ${m.i}.`:''}`,g:m.d},...(m.fim&&!(n&&n.ini===m.fim)?[{t:'m',dt:m.fim,q:`${m.n}: parou`,c:`Usava ${m.d}.`,g:'Parou'}]:[])]}));
+const porData=(a,b)=>b.dt.localeCompare(a.dt)||'cem'.indexOf(a.t)-'cem'.indexOf(b.t);
+const linha=()=>[...L.S.reg,...mud()].filter(x=>x.dt&&(!fil||x.t===fil)).sort(porData);
+const regs=t=>L.S.reg.filter(x=>x.t===t).sort(porData);
+
+/* ---------- conversa com o porteiro ---------- */
+async function posta(corpo){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);try{const r=await fetch(PORTEIRO,{method:'POST',body:JSON.stringify({codigo:L.cod,...corpo}),signal:c.signal});const j=await r.json();if(j.sair){L.cod='';L.S=null;L.F=null}if(j.erro)throw Object.assign(new Error(j.erro),{srv:1});return j}finally{clearTimeout(t)}}
+function recebe(j){L.S={meds:j.meds,reg:j.reg,cont:j.cont,ok:j.ok,env:j.env};L.papel=j.papel;L.dia=j.dia;L.quando=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});falha='';L.fila.filter(f=>f.dia===L.dia).forEach(f=>f.sim?L.S.ok[f.med+'|'+f.h]=1:delete L.S.ok[f.med+'|'+f.h])}
+async function api(acao,dados){
+ if(DEMO){if(acao==='enviar'){if(!L.S.env.some(x=>x.id===dados.id))L.S.env.push({id:dados.id,em:'',dt:dados.src==='papel'?'':hoje(),src:dados.src,foto:dados.foto,audio:dados.audio,sug:SUG})}else if(acao!=='carregar'){const c=JSON.parse(JSON.stringify(L.S));L.S=aplica(c,acao,dados,hoje(),nid)}return}
+ recebe(await posta({acao,dados}))
+}
+let indo=false;
+async function sincroniza(){
+ if(DEMO||!L.cod||indo)return;indo=true;
+ try{while(L.fila.length){const f=L.fila[0];try{await posta({acao:'tomei',dados:f})}catch(e){if(!e.srv)throw e}L.fila.shift();salva()}
+  await api('carregar')}catch(e){falha=e.srv?e.message:'Sem internet. Esta é a última lista salva'+(L.quando?', de '+L.quando:'')+'.'}
+ indo=false;if(!ocupado())ver();else salva()
+}
+const ocupado=()=>rec||pop||zoom||cf||ocup||(L.F&&tab==='conf')||document.activeElement?.matches?.('input,textarea,select');
+async function faz(acao,dados,fim){if(ocup)return;ocup=true;aviso='';ver();try{await api(acao,dados);ocup=false;fim()}catch(e){ocup=false;aviso=e.srv||DEMO?esc(e.message):'Não foi enviado: sem internet. Deixe o app aberto e tente de novo.'}ver()}
+async function abreArq(){for(const el of document.querySelectorAll('[data-f]')){const id=el.dataset.f;if(!id||el.src)continue;if(id.startsWith('data:')){el.src=id;continue}arq[id]=arq[id]||posta({acao:'arquivo',id}).then(j=>j.dados);arq[id].then(u=>{el.src=u},()=>{delete arq[id];el.alt='Não consegui abrir agora'})}}
+function falar(t){if(!voz)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.9;speechSynthesis.speak(u)}
+const ouvir=voz?`<button class="go o" data-a="ouvir">${ic('som')}Ouvir</button>`:'';
+const mini=x=>x.f||DEMO?`<button class="mini" data-a="zoom" data-v="${esc(x.id)}" aria-label="Ver ${esc(x.a)} de ${br(x.dt)}">${x.f?`<img data-f="${esc(x.f)}" alt="">`:`<svg viewBox="0 0 60 78" aria-hidden="true"><path d="M6 2h48v74H6z" fill="#fff" stroke="#555"/><path d="M13 12h22" stroke="#0b3f9c" stroke-width="4"/><path d="M13 26h34M13 34h28M13 42h32M13 50h20" stroke="#999"/><path d="M28 66c4-9 5 5 9-2s4 2 9-1" stroke="#222"/></svg>`}<span>${esc(x.a)}</span></button>`:'';
+const av=()=>aviso?`<blockquote role="status">${aviso}</blockquote>`:'';
+
+/* ---------- modo normal ---------- */
+function normal(){
+ const T={rem:['pil','Remédios'],con:['cal','Consultas'],exa:['exa','Exames'],med:['med','Médicos'],his:['rel','Histórico']};
+ $('tabs').innerHTML=(tab==='env'||tab==='conf'||cf?'':`<button class="fab" data-a="tab" data-v="env">${ic('env')}Enviar áudio ou foto</button>`)+Object.entries(T).map(([i,[c,t]])=>`<button data-a="tab" data-v="${i}" ${tab===i?'aria-current="page"':''}>${ic(c)}${t}</button>`).join('');
+ const tit={rem:'Meus remédios',con:'Minhas consultas',exa:'Meus exames',his:'Meu histórico de saúde',env:'Enviar',med:'Meus médicos',conf:'Conferir envio'};
+ let h=`<header class="top"><h1>${tit[tab]}</h1><claude-share></claude-share><button class="lupa" data-a="lupa" aria-label="Aumentar as letras">${ic('lupa')}</button></header><p class="demo">${DEMO?'Demonstração. Pessoas, remédios e exames são inventados.':falha?'<b>'+esc(falha)+'</b>':'Atualizado em '+esc(L.quando)}</p>`;
+ const n=L.S.env.length;
+ if(n&&tab!=='conf')h+=fam()?`<button class="pend" data-a="conf" data-v="${esc(L.S.env[0].id)}">${ic('ver')}<span><b>${n} ${n>1?'envios':'envio'} para conferir</b><br>A lista de remédios pode mudar</span>${ic('dir')}</button>`:`<div class="pend">${ic('ver')}<span><b>Envio em conferência.</b> A lista de remédios pode mudar. Na dúvida, fale com o Beto.</span></div>`;
+ if(tab==='rem'){const D=doses();if(!D.length)h+='<p>Nenhum remédio cadastrado ainda.</p>';
+  for(const p of OP){const l=D.filter(x=>x.h===p);if(!l.length)continue;
+   h+=`<section class="per-n p-${p}"><h2>${ic(p)}${P[p]}</h2>`+l.map(x=>{const m=x.m,ok=L.S.ok[x.k];return `<div class="row"><div><strong>${esc(m.n)} ${esc(m.d)}</strong><p>${esc([m.q,qd(x)].filter(Boolean).join(', '))}.${m.i?' Para '+esc(m.i)+'.':''}</p><p>${esc(m.m)}</p></div>${p==='sos'?'':`<button class="bt ${ok?'on':''}" data-a="tomei" data-v="${esc(x.k)}" aria-pressed="${!!ok}">${ok?ic('ok')+'Tomado':'Tomei'}</button>`}</div>`}).join('')+'</section>'}}
+ else if(tab==='con'||tab==='exa'){const l=regs(tab==='con'?'c':'e');h+=l.map(x=>`<div class="row"><div class="date"><span>${dia(x.dt)}</span>${mes(x.dt)}<br>${ano(x.dt)}</div><div><strong>${esc(x.q)}</strong><p>${esc(x.e)}</p>${esc(x.c)}<br><b>${esc(x.r)}</b></div>${mini(x)}</div>`).join('')||'<p>Nada registrado ainda.</p>';if(fam())h+=`<div class="acts"><button class="bt" data-a="manual" data-v="${tab==='con'?'c':'e'}">${ic('mais')}Adicionar ${tab==='con'?'consulta':'exame'}</button></div>`}
+ else if(tab==='med')h+=medicos();
+ else if(tab==='his')h+=historico();
+ else if(tab==='env')h+=`<p>Conte a consulta como num áudio de WhatsApp e fotografe a receita, o laudo ou o cartão do médico.</p><div class="acts"><button class="bt ${rec?'on':''}" data-a="gravar">${ic(rec?'par':'mic')}${rec?'Parar':audio?'Gravar de novo':'Gravar áudio'}</button><button class="bt" data-a="foto">${ic('cam')}${foto?'Outra foto':'Tirar foto'}</button></div>${audio?`<p style="margin-top:12px">Áudio gravado:</p><audio controls src="${audio}"></audio>`:''}${foto?`<img class="ph" src="${foto}" alt="Foto escolhida">`:''}${av()}<div class="acts"><button class="bt on" data-a="enviar" ${ocup||rec?'disabled':''}>${ocup?'Enviando...':!DEMO||audio||foto?'Enviar':'Enviar exemplo'}</button>${DEMO?'<button class="bt" data-a="zerar">Recomeçar</button>':''}</div>`;
+ else h+=confere();
+ if(!DEMO&&tab==='his')h+=`<div class="acts"><button class="bt" data-a="sair">Sair deste aparelho</button></div>`;
+ $('n').innerHTML=h;
+}
+function medicos(){
+ if(cf)return `<label for="cn">Nome</label><input id="cn" data-c="n" value="${esc(cf.n)}" autocomplete="off"><label for="ce">Especialidade</label><input id="ce" data-c="e" value="${esc(cf.e)}" autocomplete="off"><label for="ct">Telefone</label><input id="ct" data-c="t" type="tel" value="${esc(cf.t)}" autocomplete="off">${av()}<div class="acts"><button class="bt on" data-a="csalvar" ${ocup?'disabled':''}>${ocup?'Salvando...':'Salvar'}</button><button class="bt" data-a="cfecha">Cancelar</button>${cf.id?'<button class="bt" data-a="capaga">Excluir</button>':''}</div>`;
+ return L.S.cont.map(c=>`<div class="row"><div><strong>${esc(c.n)}</strong><p>${esc(c.e||'Especialidade a confirmar')}</p><b class="fone">${esc(c.t)}</b></div><div class="acts" style="flex:none;margin:0">${fam()?`<button class="bt" data-a="cedita" data-v="${esc(c.id)}">Editar</button>`:''}<button class="bt on" data-a="ligar" data-v="${esc(c.id)}" aria-label="Ligar para ${esc(c.n)}">${ic('tel')}</button></div></div>`).join('')+av()+(fam()?`<div class="acts"><button class="bt" data-a="cedita" data-v="">${ic('mais')}Adicionar médico</button></div>`:'<p style="margin-top:14px">Para incluir um médico, envie a foto do cartão.</p>')
+}
+function historico(){
+ const G=grupos().filter(l=>l.every(m=>/^\d{4}-\d\d-\d\d$/.test(m.ini)));let gr='';
+ if(G.length){const seg=G.flat(),a=Math.min(...seg.map(s=>num(s.ini))),b=Math.max(num(hoje()),...seg.map(s=>num(s.ini)))+864e5,x=t=>(t-a)/(b-a)*100,tk=[];let d=new Date(a);d=new Date(d.getFullYear(),d.getMonth()+1,1);while(d.getTime()<b&&tk.length<120){tk.push([x(d.getTime()),MES[d.getMonth()]]);d=new Date(d.getFullYear(),d.getMonth()+1,1)}
+ if(!tk.length||tk[0][0]>12)tk.unshift([0,MES[new Date(a).getMonth()]]);const passo=Math.ceil(tk.length/6);
+ gr=`<h2>Remédios ao longo do tempo</h2><div class="gan"><div class="gl"></div><div class="gt eixo">${tk.filter((_,i)=>i%passo===0&&tk[i][0]<92).map(([p,t])=>`<span style="left:${p}%">${t}</span>`).join('')}</div>${G.map(l=>`<div class="gl">${esc(l[0].n)}</div><div class="gt">${l.map(s=>{const i=x(num(s.ini)),f=x(s.fim?num(s.fim):b);return `<i class="p-${s.hs[0]} ${s.fim?'fim':''}" style="left:${i}%;width:${Math.max(1,f-i)}%">${f-i>17?esc(s.d):''}</i>`}).join('')}</div>`).join('')}</div>`}
+ return `<div class="who">${DEMO?'<strong>Maria Exemplo, 70 anos</strong><br>Alergias: a confirmar<br>':''}<strong>Em uso:</strong> ${usa().map(m=>esc(m.n+' '+m.d)+' ('+m.hs.map(h=>P[h].toLowerCase()).join(', ')+')').join('; ')||'nada cadastrado'}</div>${gr}
+ <h2>Linha do tempo</h2><div class="acts" style="margin:0 0 10px">${[['','Tudo'],['c','Consultas'],['e','Exames'],['m','Remédios']].map(([v,t])=>`<button class="bt ${fil===v?'on':''}" data-a="fil" data-v="${v}" aria-pressed="${fil===v}">${t}</button>`).join('')}</div>
+ ${linha().map(y=>`<div class="ev">${ic({c:'cal',e:'exa',m:'pil'}[y.t])}<div><p>${br(y.dt)}</p><strong>${esc(y.q)}</strong><br>${esc(y.c)}${y.r?`<br><b>${esc(y.r)}</b>`:''}</div>${y.a?mini(y):''}</div>`).join('')||'<p>Nada registrado ainda.</p>'}`
+}
+const campo=(id,rot,v,ex='')=>`<label for="f-${id}">${rot}</label><input id="f-${id}" data-x="${id}" value="${esc(v)}" autocomplete="off" ${ex}>`;
+function confere(){
+ const f=L.F;if(!f)return '<p>Nada para conferir agora.</p>';
+ const e=L.S.env.find(x=>x.id===f.env),c=f.tipo==='c',m=f.tipo==='m';
+ let h=e?`${e.em?`<p>Recebido em ${br(e.em.slice(0,10))}, ${esc(e.em.slice(11))}</p>`:''}${f.fala?`<p>Sugestão de exemplo: a IA ainda não está ligada.</p><blockquote>${esc(f.fala)}</blockquote>`:''}${e.audio?`<audio controls data-f="${esc(e.audio)}"></audio>`:''}${e.foto?`<img class="ph" data-f="${esc(e.foto)}" alt="Foto enviada">`:'<p class="tag">Sem foto. Se houve mudança de remédio, peça a receita antes de aprovar.</p>'}`:'';
+ h+=`<h2>O que é?</h2><div class="acts" style="margin:0">${[['c','cal','Consulta'],['e','exa','Exame'],['m','med','Cartão']].filter(x=>e||x[0]!=='m').map(([v,i,t])=>`<button class="bt ${f.tipo===v?'on':''}" data-a="ftipo" data-v="${v}" aria-pressed="${f.tipo===v}">${ic(i)}${t}</button>`).join('')}</div>`;
+ if(m)h+=campo('q','Nome do médico',f.q)+campo('e','Especialidade',f.e)+campo('t','Telefone',f.t,'type="tel"');
+ else{
+  h+=campo('dt',c?'Data da consulta':'Data do exame',f.dt,`type="date" max="${hoje()}"`)+(e&&e.src==='papel'?'<p>Ela escolheu a data do papel. Copie-a da foto.</p>':'')+campo('q',c?'Médico':'Nome do exame',f.q)+campo('e',c?'Especialidade':'Laboratório ou clínica',f.e)
+  +`<label for="f-c">${c?'O que o médico considerou':'Resultado'}</label><textarea id="f-c" data-x="c" rows="3">${esc(f.c)}</textarea><label for="f-r">${c?'O que ficou decidido':'O que fazer'}</label><textarea id="f-r" data-x="r" rows="2">${esc(f.r)}</textarea>`+campo('g','Resumo em 2 ou 3 palavras, para a letra grande',f.g);
+  if(c){h+='<h2>Remédios que mudaram</h2>'+f.mud.map((x,i)=>{const id=`mud.${i}.`;return `<div class="mud"><div class="acts" style="margin:0">${[['+','Começou'],['~','Mudou'],['-','Parou']].map(([v,t])=>`<button class="bt ${x.a===v?'on':''}" data-a="mtipo" data-v="${i}${v}" aria-pressed="${x.a===v}">${t}</button>`).join('')}<button class="bt" data-a="mtira" data-v="${i}">Tirar</button></div>${x.a==='+'?campo(id+'n','Nome, como está na receita',x.n):`<label for="f-${id}id">Qual remédio</label><select id="f-${id}id" data-x="${id}id"><option value="">Escolha</option>${usa().map(u=>`<option value="${esc(u.id)}" ${u.id===x.id?'selected':''}>${esc(u.n+' '+u.d+', '+u.hs.map(h=>P[h].toLowerCase()).join(' e '))}</option>`).join('')}</select>`}${x.a==='-'?'':campo(id+'d',x.a==='~'?'Dose nova':'Dose, como está na receita',x.d,'placeholder="Ex.: 20 mg"')+campo(id+'q','Quantidade por vez',x.q,'placeholder="Ex.: 1 comprimido"')+`<fieldset><legend>Horários</legend>${OP.map(h=>`<label class="chk" for="f-${id}${h}"><input type="checkbox" id="f-${id}${h}" data-x="${id}hs.${h}" ${x.hs.includes(h)?'checked':''}>${P[h]}</label>`).join('')}</fieldset>`+campo(id+'o','Como tomar (opcional)',x.o,'placeholder="Ex.: em jejum, por 5 dias"')+campo(id+'i','Para quê',x.i)}</div>`}).join('')+`<div class="acts"><button class="bt" data-a="mmais">${ic('mais')}Adicionar mudança</button></div>`}
+ }
+ return h+`<label class="chk" for="f-chk" style="margin-top:18px"><input type="checkbox" id="f-chk" data-x="chk" ${f.chk?'checked':''}>${m?'Conferi o telefone':c?'Conferi nomes e doses com a receita':'Conferi com o laudo'}</label>${av()}<div class="acts"><button class="bt on" id="apr" data-a="aprovar" ${f.chk&&!ocup?'':'disabled'}>${ocup?'Salvando...':e?'Aprovar':'Salvar'}</button>${e?'<button class="bt" data-a="recusar">Recusar</button>':'<button class="bt" data-a="tab" data-v="rem">Cancelar</button>'}</div>`
+}
+
+/* ---------- modo grande ---------- */
+const lst=()=>tela==='rem'?doses():tela==='med'?[...L.S.cont,{novo:1}]:tela==='con'?regs('c'):tela==='exa'?regs('e'):linha();
+function grande(){
+ let h=`<div class="bar">${tela==='inicio'?'':`<button data-a="ir" data-v="inicio" aria-label="Início">${ic('casa')}</button>`}<button class="lupa" data-a="lupa" aria-label="Voltar às letras normais">${ic('menos')}</button></div>`;
+ if(tela==='inicio')h+=`${falha?`<div class="alert">${falha.startsWith('Sem')?'Sem internet':esc(falha)}</div>`:''}<div class="tiles">${[['rem','pil','Remédios','y'],['con','cal','Consultas','w'],['exa','exa','Exames','w'],['med','med','Médicos','c'],['his','rel','Histórico','w'],['env','env','Enviar','v']].map(([v,i,t,c])=>`<button class="${c}" data-a="ir" data-v="${v}">${ic(i)}${t}</button>`).join('')}</div>`;
+ else if(tela==='env')h+=`<button class="mic ${rec?'rec':''}" data-a="gravar">${ic(rec?'par':'mic')}${rec?'Parar':audio?'Falar de novo':'Falar'}</button>${aviso?`<div class="alert" role="status">${aviso}</div>`:''}<button class="go w" data-a="foto">${ic('cam')}${foto?'Outra foto':'Foto'}</button><button class="go v" data-a="enviar" ${ocup||rec?'disabled':''}>${ic('ok')}${ocup?'Enviando':'Enviar'}</button>`;
+ else if(tela==='foi')h+=`<div class="card"><div class="per">${ic('ok')}</div><div class="nm">Enviado</div><div class="hw">O Beto vai conferir.</div></div>`;
+ else{const l=lst();k=Math.max(0,Math.min(k,l.length-1));const x=l[k];
+  if(!x)h+='<div class="card"><div class="nm">Nada aqui</div></div>';
+  else if(x.novo)h+=`<div class="card"><div class="per">${ic('med')}</div><div class="nm">Médico novo</div><div class="hw">Foto do cartão ou áudio</div></div><button class="go v" data-a="ir" data-v="env">${ic('mais')}Adicionar</button>`;
+  else if(tela==='med')h+=`<div class="card"><div class="per">${esc(x.e)}</div><div class="nm nm2">${esc(x.n)}</div><div class="hw fone">${esc(x.t)}</div>${aviso?`<div class="alert">${aviso}</div>`:''}</div>${ouvir}<button class="go v" data-a="ligar" data-v="${esc(x.id)}">${ic('tel')}Ligar</button>`;
+  else if(tela==='rem'){const ok=L.S.ok[x.k];h+=`<div class="card bloco p-${x.h}"><div class="per">${ic(x.h)}${P[x.h]}</div><div class="nm">${esc(x.m.n)}</div><div class="ds">${esc(x.m.d)}</div><div class="hw">${esc(x.m.q)}</div>${L.S.env.length?'<div class="alert">Pode mudar. Fale com o Beto.</div>':''}</div>${ouvir}${x.h==='sos'?'':`<button class="go ${ok?'w':'v'}" data-a="tomei" data-v="${esc(x.k)}" aria-pressed="${!!ok}">${ic('ok')}${ok?'Tomado':'Tomei'}</button>`}`}
+  else h+=`<div class="card"><div class="per">${ic({c:'cal',e:'exa',m:'pil'}[x.t])}${dia(x.dt)} ${mes(x.dt)}</div><div class="nm nm2">${esc(x.q)}</div><div class="ds ds2">${esc(x.g)}</div></div>${x.a&&(x.f||DEMO)?`<button class="go w" data-a="zoom" data-v="${esc(x.id)}">${ic('lupa')}${esc(x.a)}</button>`:''}${ouvir}`;
+  h+=l.length>1?`<div class="nav"><button data-a="ant" ${k?'':'disabled'} aria-label="Anterior">${ic('esq')}</button><span>${k+1} / ${l.length}</span><button data-a="prox" ${k<l.length-1?'':'disabled'} aria-label="Próximo">${ic('dir')}</button></div>`:''}
+ $('g').innerHTML=h;
+}
+function folha(){
+ const z=$('z'),x=zoom;z.classList.toggle('leve',pop&&!L.big);z.hidden=!pop&&!x;
+ if(pop){const G=L.big;z.innerHTML=`<div class="pop ${G?'pg':''}" role="dialog" aria-modal="true" aria-label="Escolher a data"><h2>Qual data?</h2><button class="${G?'go y':'bt on'}" data-a="data" data-v="papel">${ic('exa')}Do papel</button><button class="${G?'go w':'bt'}" data-a="data" data-v="envio">${ic('cal')}Hoje</button><button class="${G?'go esc':'bt'}" data-a="popx">Voltar</button></div>`}
+ else z.innerHTML=x?`<button class="go y" data-a="fecha">${ic('esq')}Voltar</button>${x.f?`<img data-f="${esc(x.f)}" alt="${esc(x.a)} de ${br(x.dt)}">`:`<div class="papel"><b>${esc(x.a)} de exemplo</b><p>${esc(x.q)}<br>${br(x.dt)}</p><p>${esc(x.t==='e'?x.c:x.r)}</p></div>`}`:''
+}
+function entrada(){$('g').hidden=$('tabs').hidden=$('z').hidden=true;$('n').hidden=false;$('n').innerHTML=`<header class="top"><h1>Minha saúde</h1></header><form id="ent"><label for="cod">Código de acesso</label><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-size:26px"><p>É digitado só uma vez neste aparelho.</p>${av()}<div class="acts"><button class="bt on" ${ocup?'disabled':''}>${ocup?'Entrando...':'Entrar'}</button></div></form>`}
+function ver(){
+ vira();if(!L.S){entrada();salva();return}
+ $('g').hidden=!L.big;$('n').hidden=$('tabs').hidden=L.big;$(L.big?'n':'g').innerHTML='';L.big?grande():normal();folha();abreArq();salva()
+}
+
+/* ---------- ações ---------- */
+const lido=b=>new Promise((s,n)=>{const r=new FileReader();r.onload=()=>s(r.result);r.onerror=n;r.readAsDataURL(b)});
+async function gravar(){
+ if(rec){rec.stop();return}
+ aviso='';let st;
+ try{st=await navigator.mediaDevices.getUserMedia({audio:true});const pt=[],r=new MediaRecorder(st);r.ondataavailable=e=>e.data.size&&pt.push(e.data);r.onstop=async()=>{clearTimeout(recT);st.getTracks().forEach(t=>t.stop());rec=null;try{audio=pt.length?await lido(new Blob(pt,{type:(r.mimeType||'audio/mp4').split(';')[0]})):'';aviso=audio?(L.big?'Gravado. Toque em Enviar.':''):'Não gravou. Tente de novo.'}catch(e){aviso='Não gravou. Tente de novo.'}ver()};r.start(1000);rec=r;recT=setTimeout(()=>r.state==='recording'&&r.stop(),3e5)}
+ catch(e){st?.getTracks().forEach(t=>t.stop());aviso=L.big?'O microfone não abriu.':`O microfone não abriu${e.name==='NotAllowedError'?': a permissão foi negada ou esta página não permite':''}.${DEMO?' Para ver o caminho completo, use Enviar exemplo.':''}`}
+ ver()
+}
+function manda(src){if(!envId)envId=nid();faz('enviar',{id:envId,foto,audio,src},()=>{foto=audio=envId='';if(L.big)tela='foi';else if(fam())abre(L.S.env[L.S.env.length-1].id);else{aviso='Enviado. O Beto vai conferir.'}scrollTo(0,0)})}
+const vazio=()=>({a:'+',id:'',n:'',d:'',q:'',hs:[],o:'',i:''});
+function abre(id){const e=L.S.env.find(x=>x.id===id);tab='conf';aviso='';if(!L.F||L.F.env!==id){const s=e&&e.sug||{};L.F={env:id,tipo:s.tipo||'c',fala:s.fala||'',dt:e?e.dt:hoje(),q:s.q||'',e:s.e||'',t:s.t||'',c:s.c||'',r:s.r||'',g:s.g||'',chk:false,mud:(s.mud||[]).map(x=>({...vazio(),...x}))}}scrollTo(0,0)}
+const A={
+ lupa(){if(voz)speechSynthesis.cancel();if(rec)rec.stop();L.big=!L.big;const eq={rem:1,con:1,exa:1,his:1,env:1,med:1};if(L.big){cf=null;tela=eq[tab]?tab:'inicio';k=tela==='rem'?primeiro():0}else tab=eq[tela]?tela:'rem';aviso='';scrollTo(0,0)},
+ tab(v){if(rec)rec.stop();if(L.F&&!L.F.env)L.F=null;tab=v;cf=null;aviso='';scrollTo(0,0);sincroniza()},fil(v){fil=v},
+ ir(v){if(rec)rec.stop();tela=v;fil='';k=v==='rem'?primeiro():0;aviso='';if(voz)speechSynthesis.cancel();if(v==='inicio')sincroniza()},
+ ant(){k--;aviso=''},prox(){k++;aviso=''},
+ tomei(v){const[med,h]=v.split('|'),sim=!L.S.ok[v];sim?L.S.ok[v]=1:delete L.S.ok[v];if(!DEMO){L.fila.push({med,h,sim,dia:hoje()});sincroniza()}},
+ zoom(v){zoom=L.S.reg.find(x=>x.id===v)},fecha(){zoom=null},popx(){pop=false},data(v){pop=false;manda(v)},
+ ligar(v){const c=L.S.cont.find(x=>x.id===v);if(DEMO)aviso=`No app real, aqui liga para ${esc(c.t)}.`;else location.href='tel:'+c.t.replace(/[^\d+]/g,'')},
+ cedita(v){aviso='';cf=v?{...L.S.cont.find(x=>x.id===v)}:{id:'',n:'',e:'',t:''};scrollTo(0,0)},cfecha(){cf=null;aviso=''},
+ csalvar(){faz('contato',cf,()=>{cf=null});return 1},capaga(){faz('apagarContato',{id:cf.id},()=>{cf=null});return 1},
+ ouvir(){const x=lst()[k];if(!x)return 1;tela==='med'?falar(`${x.n}. ${x.e}. Telefone ${x.t.replace(/\D/g,'').split('').join(' ')}`):tela==='rem'?falar(`${P[x.h]}. ${x.m.n}, ${x.m.d.replace(/\bmg\b/,'miligramas').replace(/\bmcg\b/,'microgramas')}. ${x.m.q}, ${qd(x)}.${x.m.i?' Para '+x.m.i+'.':''}${L.S.env.length?' Pode mudar. Fale com o Beto.':''}`):falar(`${x.q}. ${x.c} ${x.r||''}`);return 1},
+ foto(){$('foto').click();return 1},
+ enviar(){if(!foto&&!audio&&!DEMO){aviso='Primeiro fale ou tire uma foto.';return}if(foto)pop=true;else{manda('envio');return 1}},
+ conf(v){abre(v)},manual(v){L.F=null;abre('');L.F.tipo=v},ftipo(v){L.F.tipo=v;L.F.chk=false},
+ mtipo(v){L.F.mud[v.slice(0,-1)].a=v.slice(-1)},mmais(){L.F.mud.push(vazio())},mtira(v){L.F.mud.splice(v,1)},
+ aprovar(){const t=L.F.tipo;faz('aprovar',{...L.F,fala:undefined},()=>{L.F=null;tab={c:'con',e:'exa',m:'med'}[t];scrollTo(0,0)});return 1},
+ recusar(){faz('recusar',{env:L.F.env},()=>{L.F=null;tab='rem'});return 1},
+ zerar(){L.S=MODELO();L.F=null;foto=audio='';tab='rem'},sair(){L.cod='';L.S=null;L.F=null;L.fila=[];aviso=''}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='gravar'){gravar();return}if(A[a](b.dataset.v)!==1)ver()});
+document.addEventListener('submit',e=>{e.preventDefault();L.cod=$('cod').value.trim();if(!L.cod)return;faz('carregar',{},()=>{})});
+document.addEventListener('input',e=>{const t=e.target,c=t.dataset.c,x=t.dataset.x;if(c&&cf)cf[c]=t.value;if(x&&L.F){const p=x.split('.');if(p[2]==='hs'){const m=L.F.mud[p[1]];m.hs=t.checked?[...m.hs,p[3]]:m.hs.filter(h=>h!==p[3])}else if(p[0]==='mud')L.F.mud[p[1]][p[2]]=t.value;else L.F[x]=x==='chk'?t.checked:t.value;if(x==='chk')$('apr').disabled=!t.checked;salva()}});
+$('foto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=new Image();im.src=URL.createObjectURL(f);await im.decode();const z=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.8);aviso=L.big?'Foto pronta. Toque em Enviar.':''}catch(x){aviso='Não consegui abrir essa foto. Tente outra.'}ver()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincroniza()});setInterval(()=>{if(!document.hidden)sincroniza()},6e4);
+if(L.big)tela='inicio';ver();sincroniza();
+}
+</script>
+</body></html>
