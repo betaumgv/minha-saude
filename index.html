@@ -82,7 +82,7 @@ blockquote{margin:8px 0;padding:12px 14px;background:var(--tint);border-radius:1
 <input type="file" id="foto" accept="image/*" hidden aria-label="Foto da receita">
 <script>{/* Cole entre as aspas o endereço do App da Web (termina em /exec). Vazio = demonstração com dados inventados. */
 const PORTEIRO='https://script.google.com/macros/s/AKfycbxKCdyN-iELCIbP92pXOX75qrPLXcYcOKhQf6VeDE2V0kCzKaDj-vrRYoHSxEX1W5km/exec';
-const DEMO=!PORTEIRO;
+const DEMO=!PORTEIRO,VERSAO='3';
 // Regra única do app: usada igual na página (demonstração) e no porteiro (planilha).
 function aplica(S,a,d,hoje,novoId){
   const T=(v,n)=>String(v==null?'':v).trim().slice(0,n||300);
@@ -168,8 +168,8 @@ const linha=()=>[...L.S.reg,...mud()].filter(x=>x.dt&&(!fil||x.t===fil)).sort(po
 const regs=t=>L.S.reg.filter(x=>x.t===t).sort(porData);
 
 /* ---------- conversa com o porteiro ---------- */
-async function posta(corpo){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);try{const r=await fetch(PORTEIRO,{method:'POST',body:JSON.stringify({codigo:L.cod,...corpo}),signal:c.signal});const j=await r.json();if(j.sair){L.cod='';L.S=null;L.F=null}if(j.erro)throw Object.assign(new Error(j.erro),{srv:1});return j}finally{clearTimeout(t)}}
-function recebe(j){L.S={meds:j.meds,reg:j.reg,cont:j.cont,ok:j.ok,env:j.env,ia:j.ia};L.papel=j.papel;L.dia=j.dia;L.quando=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});falha='';L.fila.filter(f=>f.dia===L.dia).forEach(f=>f.sim?L.S.ok[f.med+'|'+f.h]=1:delete L.S.ok[f.med+'|'+f.h])}
+async function posta(corpo,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||60000);try{const r=await fetch(PORTEIRO,{method:'POST',body:JSON.stringify({codigo:L.cod,...corpo}),signal:c.signal});const j=await r.json();if(j.sair){L.cod='';L.S=null;L.F=null}if(j.erro)throw Object.assign(new Error(j.erro),{srv:1});return j}finally{clearTimeout(t)}}
+function recebe(j){L.S={meds:j.meds,reg:j.reg,cont:j.cont,ok:j.ok,env:j.env,ia:j.ia,ver:j.ver};L.papel=j.papel;L.dia=j.dia;L.quando=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});falha='';L.fila.filter(f=>f.dia===L.dia).forEach(f=>f.sim?L.S.ok[f.med+'|'+f.h]=1:delete L.S.ok[f.med+'|'+f.h])}
 async function api(acao,dados){
  if(DEMO){if(acao==='enviar'){if(!L.S.env.some(x=>x.id===dados.id))L.S.env.push({id:dados.id,em:'',dt:dados.src==='papel'?'':hoje(),src:dados.src,foto:dados.foto,audio:dados.audio,sug:SUG})}else if(acao!=='carregar'){const c=JSON.parse(JSON.stringify(L.S));L.S=aplica(c,acao,dados,hoje(),nid)}return}
  recebe(await posta({acao,dados}))
@@ -205,7 +205,7 @@ function normal(){
  else if(tab==='his')h+=historico();
  else if(tab==='env')h+=`<p>Conte a consulta como num áudio de WhatsApp e fotografe a receita, o laudo ou o cartão do médico.</p><div class="acts"><button class="bt ${rec?'on':''}" data-a="gravar">${ic(rec?'par':'mic')}${rec?'Parar':audio?'Gravar de novo':'Gravar áudio'}</button><button class="bt" data-a="foto">${ic('cam')}${foto?'Outra foto':'Tirar foto'}</button></div>${audio?`<p style="margin-top:12px">Áudio gravado:</p><audio controls src="${audio}"></audio>`:''}${foto?`<img class="ph" src="${foto}" alt="Foto escolhida">`:''}${av()}<div class="acts"><button class="bt on" data-a="enviar" ${ocup||rec?'disabled':''}>${ocup?'Enviando...':!DEMO||audio||foto?'Enviar':'Enviar exemplo'}</button>${DEMO?'<button class="bt" data-a="zerar">Recomeçar</button>':''}</div>`;
  else h+=confere();
- if(!DEMO&&tab==='his')h+=`<div class="acts"><button class="bt" data-a="sair">Sair deste aparelho</button></div>`;
+ if(!DEMO&&tab==='his')h+=`<div class="acts"><button class="bt" data-a="sair">Sair deste aparelho</button></div><p class="demo" style="margin-top:12px">App versão ${VERSAO}, porteiro versão ${esc(L.S.ver||'antiga')}, IA ${L.S.ia?'ligada':'desligada'}.</p>`;
  $('n').innerHTML=h;
 }
 function medicos(){
@@ -225,7 +225,7 @@ const campo=(id,rot,v,ex='')=>`<label for="f-${id}">${rot}</label><input id="f-$
 function confere(){
  const f=L.F;if(!f)return '<p>Nada para conferir agora.</p>';
  const e=L.S.env.find(x=>x.id===f.env),c=f.tipo==='c',m=f.tipo==='m';
- let h=e?`${e.em?`<p>Recebido em ${br(e.em.slice(0,10))}, ${esc(e.em.slice(11))}</p>`:''}${lendo?'<div class="pend" role="status">'+ic('som')+'<span><b>A IA está lendo o envio...</b><br>Pode levar alguns segundos.</span></div>':''}${iaErro?`<blockquote role="status">${esc(iaErro)}</blockquote>`:''}${f.fala||f.ia?`<p>${f.ia?'<b>Sugestão da IA.</b> Ela pode errar: confira com o áudio e o papel.':'Sugestão de exemplo: a demonstração não usa IA.'}</p>${f.fala?`<blockquote>${esc(f.fala)}</blockquote>`:''}`:''}${f.duv?`<p class="tag duv"><b>Atenção:</b> ${esc(f.duv)}</p>`:''}${L.S.ia&&!lendo?`<div class="acts" style="margin:8px 0"><button class="bt" data-a="lerIA">${f.ia?'Ler de novo':'Ler com a IA'}</button></div>`:''}${e.audio?`<audio controls data-f="${esc(e.audio)}"></audio>`:''}${e.foto?`<img class="ph" data-f="${esc(e.foto)}" alt="Foto enviada">`:'<p class="tag">Sem foto. Se houve mudança de remédio, peça a receita antes de aprovar.</p>'}`:'';
+ let h=e?`${e.em?`<p>Recebido em ${br(e.em.slice(0,10))}, ${esc(e.em.slice(11))}</p>`:''}${lendo?'<div class="pend" role="status">'+ic('som')+'<span><b>A IA está lendo o envio...</b><br>Pode levar alguns segundos.</span></div>':''}${iaErro?`<blockquote role="status">${esc(iaErro)}</blockquote>`:''}${f.fala||f.ia?`<p>${f.ia?'<b>Sugestão da IA.</b> Ela pode errar: confira com o áudio e o papel.':'Sugestão de exemplo: a demonstração não usa IA.'}</p>${f.fala?`<blockquote>${esc(f.fala)}</blockquote>`:''}`:''}${f.duv?`<p class="tag duv"><b>Atenção:</b> ${esc(f.duv)}</p>`:''}${!DEMO&&!L.S.ia?'<p class="tag duv">A IA não está ligada no porteiro. Confira a GEMINI_KEY e publique uma <b>Nova versão</b> da implantação.</p>':''}${L.S.ia&&!lendo?`<div class="acts" style="margin:8px 0"><button class="bt" data-a="lerIA">${f.ia?'Ler de novo':'Ler com a IA'}</button></div>`:''}${e.audio?`<audio controls data-f="${esc(e.audio)}"></audio>`:''}${e.foto?`<img class="ph" data-f="${esc(e.foto)}" alt="Foto enviada">`:'<p class="tag">Sem foto. Se houve mudança de remédio, peça a receita antes de aprovar.</p>'}`:'';
  h+=`<h2>O que é?</h2><div class="acts tres" style="margin:0">${[['c','cal','Consulta'],['e','exa','Exame'],['m','med','Cartão']].filter(x=>e||x[0]!=='m').map(([v,i,t])=>`<button class="bt ${f.tipo===v?'on':''}" data-a="ftipo" data-v="${v}" aria-pressed="${f.tipo===v}">${ic(i)}${t}</button>`).join('')}</div>`;
  if(m)h+=campo('q','Nome do médico',f.q)+campo('e','Especialidade',f.e)+campo('t','Telefone',f.t,'type="tel"');
  else{
@@ -276,8 +276,8 @@ function manda(src){if(!envId)envId=nid();faz('enviar',{id:envId,foto,audio,src}
 const vazio=()=>({a:'+',id:'',n:'',d:'',q:'',hs:[],o:'',i:''});
 let lendo='',iaErro='';
 const poeSug=(id,s)=>{const e=L.S.env.find(x=>x.id===id);Object.assign(L.F,{tipo:s.tipo||'c',ia:!!s.ia,fala:s.fala||'',duv:s.duv||'',dt:s.dt||(e?e.dt:hoje()),q:s.q||'',e:s.e||'',t:s.t||'',c:s.c||'',r:s.r||'',g:s.g||'',chk:false,toc:false,mud:(s.mud||[]).map(x=>({...vazio(),...x}))})};
-async function lerIA(denovo){if(DEMO||!L.S.ia||!L.F||!L.F.env||lendo)return;const id=L.F.env;lendo=id;iaErro='';L.F.toc=false;ver();try{const j=await posta({acao:'ia',id,denovo});const e=L.S&&L.S.env.find(x=>x.id===id);if(e)e.sug=j.sug;if(L.F&&L.F.env===id){if(L.F.toc){L.F.fala=j.sug.fala;L.F.duv=j.sug.duv;iaErro='Você já tinha começado a preencher, então mantive o que digitou. Toque em "Ler de novo" para usar a sugestão da IA.'}else poeSug(id,j.sug)}}catch(x){iaErro=x.srv?x.message:'A IA não respondeu agora. Tente de novo ou preencha à mão.'}lendo='';if(L.F&&L.F.env===id&&tab==='conf'&&!L.big&&!document.activeElement?.matches?.('input,textarea,select'))ver()}
-function abre(id){iaErro='';const e=L.S.env.find(x=>x.id===id);tab='conf';aviso='';if(!L.F||L.F.env!==id){L.F={env:id};poeSug(id,e&&e.sug||{});if(e&&!e.sug)setTimeout(()=>lerIA(),0)}scrollTo(0,0)}
+async function lerIA(denovo){if(DEMO||!L.S.ia||!L.F||!L.F.env||lendo)return;const id=L.F.env;lendo=id;iaErro='';L.F.toc=false;ver();try{const j=await posta({acao:'ia',id,denovo},2e5);const e=L.S&&L.S.env.find(x=>x.id===id);if(e)e.sug=j.sug;if(L.F&&L.F.env===id){if(L.F.toc){L.F.fala=j.sug.fala;L.F.duv=j.sug.duv;iaErro='Você já tinha começado a preencher, então mantive o que digitou. Toque em "Ler de novo" para usar a sugestão da IA.'}else poeSug(id,j.sug)}}catch(x){iaErro=x.srv?x.message:'A IA não respondeu agora. Tente de novo ou preencha à mão.'}lendo='';if(L.F&&L.F.env===id&&tab==='conf'&&!L.big&&!document.activeElement?.matches?.('input,textarea,select'))ver()}
+function abre(id){iaErro='';const e=L.S.env.find(x=>x.id===id);tab='conf';aviso='';if(!L.F||L.F.env!==id){L.F={env:id};poeSug(id,e&&e.sug||{});}else if(e&&e.sug&&!L.F.ia&&!L.F.toc)poeSug(id,e.sug);if(e&&!e.sug&&!L.F.toc)setTimeout(()=>lerIA(),0);scrollTo(0,0)}
 const A={
  lupa(){if(voz)speechSynthesis.cancel();if(rec)rec.stop();L.big=!L.big;const eq={rem:1,con:1,exa:1,his:1,env:1,med:1};if(L.big){cf=null;tela=eq[tab]?tab:'inicio';k=tela==='rem'?primeiro():0}else tab=eq[tela]?tela:'rem';aviso='';scrollTo(0,0)},
  tab(v){if(rec)rec.stop();if(L.F&&!L.F.env)L.F=null;tab=v;cf=null;aviso='';scrollTo(0,0);sincroniza()},fil(v){fil=v},
@@ -301,8 +301,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('submit',e=>{e.preventDefault();L.cod=$('cod').value.trim();if(!L.cod)return;faz('carregar',{},()=>{})});
 document.addEventListener('input',e=>{const t=e.target,c=t.dataset.c,x=t.dataset.x;if(c&&cf)cf[c]=t.value;if(x&&L.F){L.F.toc=true;const p=x.split('.');if(p[2]==='hs'){const m=L.F.mud[p[1]];m.hs=t.checked?[...m.hs,p[3]]:m.hs.filter(h=>h!==p[3])}else if(p[0]==='mud')L.F.mud[p[1]][p[2]]=t.value;else L.F[x]=x==='chk'?t.checked:t.value;if(x==='chk')$('apr').disabled=!t.checked;salva()}});
 $('foto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=new Image();im.src=URL.createObjectURL(f);await im.decode();const z=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.8);aviso=L.big?'Foto pronta. Toque em Enviar.':''}catch(x){aviso='Não consegui abrir essa foto. Tente outra.'}ver()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincroniza()});setInterval(()=>{if(!document.hidden)sincroniza()},6e4);
-if(L.big)tela='inicio';ver();sincroniza();
+let viu=0;
+async function atualiza(){if(DEMO||Date.now()-viu<3e5)return;viu=Date.now();try{const t=await(await fetch(location.pathname+'?v='+viu,{cache:'no-store'})).text(),v=(/VERSAO='(\d+)'/.exec(t)||[])[1];if(v&&+v>+VERSAO&&!ocupado()&&!foto&&!audio&&sessionStorage.getItem('tentou')!==v){sessionStorage.setItem('tentou',v);location.replace(location.pathname+'?v='+v)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sincroniza();atualiza()}});setInterval(()=>{if(!document.hidden)sincroniza()},6e4);
+if(L.big)tela='inicio';ver();sincroniza();atualiza();
 }
 </script>
 </body></html>
